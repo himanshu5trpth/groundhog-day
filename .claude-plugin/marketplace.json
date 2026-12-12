@@ -1,0 +1,25 @@
+{
+  "name": "groundhog-day-marketplace",
+  "owner": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "plugins": [
+    {
+      "name": "groundhog-day",
+      "source": "./",
+      "description": "Make new mistakes, not the same old ones. Neurosymbolic 4R case-based incident learning.",
+      "version": "1.0.0",
+      "author": {
+        "name": "Himanshu Tripathi"
+      },
+      "license": "MIT",
+      "keywords": [
+        "neurosymbolic-ai",
+        "case-based-reasoning",
+        "incident-learning",
+        "mcp"
+      ]
+    }
+  ]
+}

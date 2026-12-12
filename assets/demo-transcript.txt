@@ -1,0 +1,40 @@
+$ groundhog --no-color doctor
+Groundhog Day v1.0.0 :: System Doctor
+  Python      : 3.11.18
+  Core Engine : stdlib-only (0 mandatory external deps)
+  Archive DB  : SQLite WAL + JSON-LD export ready
+  MCP Server  : stdio JSON-RPC 2.0 ready
+  Verdict     : Groundhog spotted no shadow. All 4R subsystems operational.
+
+$ groundhog --no-color demo
+=== GROUNDHOG DAY :: 4R CASE-LEARNING DOSSIER ===
+Status: GH-NEW-001 | Build failure: BaseSettings import broken on Python 3.12.4 / schema 2.1.0
+Environment: Python 3.12.4 | Schema 2.1.0 | OS linux
+Signature: PydanticImportError: `BaseSettings` has been moved to the `pydantic-settings` package.
+
+[1/4] SEEN THIS BEFORE + LESSON COURT
+  - GH-002 (Pydantic v2 BaseSettings package split (Python 3.12 / schema v2)) | score=0.860 [lex=0.69, struct=1.00, comp=1.00] -> ACCEPTED
+      reason: All symbolic applicability constraints and semver ranges satisfied.
+      step 1: Install `pydantic-settings>=2.1.0` in Python 3.12.4
+      step 2: Update import to `from pydantic_settings import BaseSettings` for schema 2.1.0
+      step 3: Run `pytest tests/test_config_schema.py` to confirm clean load
+  - GH-001 (Legacy BaseSettings import drift (Python 3.10 / schema v1)) | score=0.235 [lex=0.21, struct=0.11, comp=0.50] -> REJECTED
+      reason: Python version conflict: target '3.12.4' does not satisfy '>=3.8,<3.12'.
+      reason: Schema version conflict: target '2.1.0' does not satisfy '^1.0.0'.
+      reason: Component 'pydantic' version '2.7.1' does not satisfy '>=1.0.0,<2.0.0'.
+
+[2/4] NEVER AGAIN :: VERIFICATION RECEIPT
+  Receipt RCPT-0B40168D [PASSED] | exit 1 -> 0
+  Pre : PydanticImportError: BaseSettings moved to pydantic-settings
+  Post: OK: 18 passed in 0.42s
+  SHA-256: 1066501151830e796d7e73c1...
+
+[3/4] NEVER AGAIN :: PREVENTION RULE & BACKTEST
+  Rule RULE-001 [ACTIVE]: Pre-flight guard: Install pydantic-settings>=2.1 and migrate BaseSettings import
+  Backtest: TP=4 FP=0 FN=0 TN=4 | precision=1.00 recall=1.00 FPR=0.00
+  Gate: Precision 1.00 >= 0.80 and FPR 0.00 <= 0.10.
+
+[4/4] RELAPSE TRACKER
+  Rule RULE-001 | recurred=False | relapse_rate=0.00 | staleness=0.00 | action=keep_active
+
+Verdict: Lesson Court rejected GH-001 (Python <3.12 / schema v1 conflict), accepted & adapted GH-002, verified clean build, and activated RULE-001.

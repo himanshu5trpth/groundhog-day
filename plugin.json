@@ -1,0 +1,28 @@
+{
+  "name": "groundhog-day",
+  "displayName": "Groundhog Day",
+  "version": "1.0.0",
+  "description": "Make new mistakes, not the same old ones. Neurosymbolic 4R case-based incident learning with Lesson Court constraint checks and backtested PreventionRules.",
+  "author": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "license": "MIT",
+  "repository": "https://github.com/himanshu5trpth/groundhog-day",
+  "homepage": "https://github.com/himanshu5trpth/groundhog-day",
+  "commandAlias": "groundhog",
+  "slashCommand": "/groundhog",
+  "skills": [
+    "./skills/groundhog",
+    "./skills/groundhog-day"
+  ],
+  "mcpServers": {
+    "groundhog": {
+      "command": "python",
+      "args": ["-m", "groundhog_day.cli", "mcp"],
+      "env": {
+        "PYTHONPATH": "src"
+      }
+    }
+  }
+}

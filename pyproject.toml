@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "groundhog-day"
+version = "1.0.0"
+description = "Make new mistakes, not the same old ones. Neurosymbolic 4R case-based incident learning."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Himanshu Tripathi" }]
+keywords = [
+    "neurosymbolic-ai",
+    "case-based-reasoning",
+    "incident-learning",
+    "continual-learning",
+    "mcp",
+    "json-ld",
+]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+mcp = []
+viz = ["pillow>=10.0"]
+
+[project.scripts]
+groundhog = "groundhog_day.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

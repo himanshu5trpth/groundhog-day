@@ -1,0 +1,20 @@
+{
+  "name": "groundhog-day-antigravity",
+  "owner": {
+    "name": "Himanshu Tripathi",
+    "url": "https://github.com/himanshu5trpth"
+  },
+  "plugins": [
+    {
+      "name": "groundhog-day",
+      "displayName": "Groundhog Day",
+      "source": "./",
+      "description": "Make new mistakes, not the same old ones. Neurosymbolic 4R case-based incident learning.",
+      "version": "1.0.0",
+      "skills": [
+        "./skills/groundhog",
+        "./skills/groundhog-day"
+      ]
+    }
+  ]
+}

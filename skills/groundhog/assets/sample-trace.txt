@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "app/settings.py", line 4, in <module>
+    from pydantic import BaseSettings
+PydanticImportError: `BaseSettings` has been moved to the `pydantic-settings` package.
+Build failed with pydantic==2.7.1
