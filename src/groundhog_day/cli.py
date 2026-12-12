@@ -19,6 +19,7 @@ from .engine import (
     synthesize_prevention_rule,
     verify_remedy,
 )
+from .failure_reports import load_failure_report
 from .mcp_server import serve_stdio
 from .models import ApplicabilityCondition, EnvironmentSpec, RemedyAttempt
 from .policy import PolicyError, create_action_intent, resolve_safe_path
@@ -155,6 +156,25 @@ def _cmd_record(args: argparse.Namespace, db_path: Path | str) -> int:
             store.close()
     payload = {"case": case.to_dict(), "intent": intent.to_dict()}
     _write_output(_format_payload(payload, args.format), args.output, dry_run=False)
+    return 0
+
+
+def _cmd_import_report(args: argparse.Namespace, db_path: Path | str) -> int:
+    source = resolve_safe_path(Path.cwd(), args.report)
+    cases = load_failure_report(source)
+    payload = [case.to_dict() for case in cases]
+    intent = create_action_intent(
+        "import_report", str(db_path), payload, dry_run=args.dry_run, allow_write=not args.dry_run
+    )
+    imported = 0
+    if cases and intent.approved:
+        store = ArchiveStore(db_path)
+        try:
+            imported = store.import_cases(cases, intent.payload_digest)
+        finally:
+            store.close()
+    result = {"cases": payload, "imported": imported, "intent": intent.to_dict()}
+    _write_output(_format_payload(result, args.format), args.output, dry_run=args.dry_run)
     return 0
 
 
@@ -313,6 +333,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_rec.add_argument("--component", default="")
     p_rec.add_argument("--component-version", default="")
 
+    p_report = sub.add_parser("import-report", help="Import failures from JUnit XML or pytest JSON.")
+    p_report.add_argument("report", help="Path to a test report within the workspace.")
+
     for cmd_name, help_txt in (
         ("match", "Match a failure trace against the Oops Archive."),
         ("remedy", "Run Lesson Court & adapt remedies for a failure trace."),
@@ -368,6 +391,8 @@ def main(argv: list[str] | None = None) -> int:
             return _cmd_inspect(args, db_path)
         if args.command == "record":
             return _cmd_record(args, db_path)
+        if args.command == "import-report":
+            return _cmd_import_report(args, db_path)
         if args.command in {"match", "remedy"}:
             return _cmd_match_or_remedy(args, db_path)
         if args.command == "verify":

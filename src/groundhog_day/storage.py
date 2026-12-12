@@ -108,6 +108,10 @@ class ArchiveStore:
         return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
     def log_event(self, event_type: str, entity_id: str, digest: str, payload: Any) -> None:
+        self._append_event(event_type, entity_id, digest, payload)
+        self._conn.commit()
+
+    def _append_event(self, event_type: str, entity_id: str, digest: str, payload: Any) -> None:
         self._conn.execute(
             """
             INSERT INTO event_log (event_type, entity_id, digest, payload_json, created_at)
@@ -115,12 +119,12 @@ class ArchiveStore:
             """,
             (event_type, entity_id, digest, canonical_json(payload), self._now()),
         )
-        self._conn.commit()
 
-    def save_case(self, case: FailureCase, digest: str = "") -> None:
-        self._conn.execute(
-            """
-            INSERT OR REPLACE INTO cases
+    def _write_case(self, case: FailureCase, *, replace: bool) -> bool:
+        conflict = "REPLACE" if replace else "IGNORE"
+        cursor = self._conn.execute(
+            f"""
+            INSERT OR {conflict} INTO cases
             (case_id, title, error_class, component, component_version, root_cause_status, payload_json, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
@@ -135,7 +139,22 @@ class ArchiveStore:
                 case.created_at or self._now(),
             ),
         )
-        self.log_event("case_saved", case.case_id, digest, {"case_id": case.case_id})
+        return bool(cursor.rowcount)
+
+    def save_case(self, case: FailureCase, digest: str = "") -> None:
+        with self._conn:
+            self._write_case(case, replace=True)
+            self._append_event("case_saved", case.case_id, digest, {"case_id": case.case_id})
+
+    def import_cases(self, cases: list[FailureCase], digest: str) -> int:
+        """Save new report cases atomically, preserving any existing archive entries."""
+        count = 0
+        with self._conn:
+            for case in cases:
+                if self._write_case(case, replace=False):
+                    self._append_event("case_saved", case.case_id, digest, {"case_id": case.case_id})
+                    count += 1
+        return count
 
     def list_cases(self) -> list[FailureCase]:
         rows = self._conn.execute(

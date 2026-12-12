@@ -95,6 +95,18 @@ groundhog --format json match "PydanticImportError: BaseSettings moved to pydant
 
 ## Detailed workflow
 
+Import a JUnit XML report from `pytest --junitxml=results.xml`, or a JSON report from
+the [pytest-json-report plugin](https://github.com/numirias/pytest-json-report).
+
+```bash
+groundhog --dry-run --format json import-report results.xml
+groundhog --config archive.json import-report results.xml
+```
+
+Set `db_path` in `archive.json` to keep the imported cases between runs. The importer
+records failed tests and test errors, preserves the archive's existing cases when a
+report is reimported, and copies the Python version and OS when the report provides them.
+
 <p align="center">
   <img src="assets/architecture.png" alt="Groundhog Day Full Component Architecture" width="100%">
 </p>
